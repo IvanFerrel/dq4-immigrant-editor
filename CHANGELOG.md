@@ -3,7 +3,7 @@
 ## 1.1.0 – 2026-11-29
 - German and Italian versions (`editor_de.html`, `editor_it.html`); hobby names taken from the European ROM.
 - Tested in game with the European ROM (same save format as the USA version).
-- "Empty" slot label translated in the English version.
+- "Empty" slot label translated in the English and French versions.
 
 ## 1.0.0 – 2026-11-25
 First public release.
