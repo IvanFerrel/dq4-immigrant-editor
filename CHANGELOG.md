@@ -1,9 +1,8 @@
 # Changelog
 
-## 1.1.0 – 2026-11-29
-- German and Italian versions (`editor_de.html`, `editor_it.html`); hobby names taken from the European ROM.
-- Tested in game with the European ROM (same save format as the USA version).
-- "Empty" slot label translated in the English and French versions.
+## 1.1.0 – 2026-12-01
+- Support for the 3 save slots: if your save has more than one game, choose the slot to edit
+  (shows the play time of each slot). Previously only the first used slot was edited.
 
 ## 1.0.0 – 2026-11-25
 First public release.

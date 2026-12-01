@@ -79,6 +79,7 @@ textarea.code{font-family:ui-monospace,Consolas,monospace;font-size:12px;height:
       <label class="btn" style="display:inline-block;color:#fff;font-size:15px">Choose file<input type="file" id="file" class="hide"></label>
     </div>
     <p class="status hide" id="fileStatus"></p>
+    <div class="row hide" id="slotRow" style="margin-top:8px"><label style="margin:0">Save slot:</label><select id="slotSel" style="width:auto"></select><span class="help">Save before switching slots.</span></div>
     <div class="row" style="margin-top:10px">
       <label class="btn">🎨 Sprites: open your ROM (.nds)<input type="file" id="romFile" accept=".nds" class="hide"></label>
       <span class="help" id="romStatus">Optional. Sprites are read from your own DQ4 DS ROM; none are included.</span>
@@ -427,21 +428,34 @@ $("romFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new Fi
     catch(x){$("romStatus").textContent="✘ "+x.message}};rd.readAsArrayBuffer(f)};
 if(SPRITES.length)$("romStatus").textContent="✔ Sprites loaded from your ROM (saved in this browser).";
 // ---------- carga ----------
+const SLOT_N={0x400:1,0x4000:2,0x7c00:3};
+let blocksFound=[];
+function slotLabel(b){const n=SLOT_N[b.offset]||"?";const fr=DQ4.readU32(fileBuf,b.offset+0x25c);const h=Math.floor(fr/216000),m=Math.floor(fr/3600)%60;return `Slot ${n} · ${h} h ${String(m).padStart(2,"0")} min played`}
+function useBlock(b){
+  const st=$("fileStatus");st.classList.remove("ok","err");
+  base=b.offset;data=DQ4.load(fileBuf,base);sel=0;page=0;editingOwn=false;
+  st.textContent=`✔ ${fileName} loaded · slot ${SLOT_N[b.offset]||"?"} · ${data.list.length}/24 immigrants · checksum ${b.valid?"OK":"WRONG (will be fixed on save)"}`;
+  st.classList.add(b.valid?"ok":"err");
+  $("editor").classList.remove("hide");
+  if(!data.list.length) editingOwn=true;
+  render();
+}
 function loadFile(f){
   fileName=f.name;const rd=new FileReader();
   rd.onload=()=>{
     const buf=new Uint8Array(rd.result);const blocks=DQ4.findBlocks(buf);const st=$("fileStatus");st.classList.remove("hide","ok","err");
-    if(!blocks.length){st.textContent="No Dragon Quest IV data found in this file.";st.classList.add("err");return}
-    const b=blocks.find(x=>x.valid)||blocks[0];
-    fileBuf=buf;base=b.offset;data=DQ4.load(buf,base);sel=0;page=0;editingOwn=false;
-    st.textContent=`✔ ${f.name} loaded · ${data.list.length}/24 immigrants · checksum ${b.valid?"OK":"WRONG (will be fixed on save)"}`;
-    st.classList.add(b.valid?"ok":"err");
-    $("editor").classList.remove("hide");
-    if(!data.list.length) editingOwn=true;
-    render();
+    if(!blocks.length){st.textContent="No Dragon Quest IV data found in this file.";st.classList.add("err");$("slotRow").classList.add("hide");return}
+    fileBuf=buf;
+    blocksFound=blocks.filter(x=>x.valid);if(!blocksFound.length)blocksFound=blocks;
+    const sl=$("slotSel");sl.innerHTML="";
+    blocksFound.forEach((b,i)=>{const o=document.createElement("option");o.value=i;o.textContent=slotLabel(b);sl.appendChild(o)});
+    $("slotRow").classList.toggle("hide",blocksFound.length<2);
+    sl.value=blocksFound.length-1;
+    useBlock(blocksFound[blocksFound.length-1]);
   };
   rd.readAsArrayBuffer(f);
 }
+$("slotSel").onchange=e=>useBlock(blocksFound[+e.target.value]);
 $("file").onchange=e=>e.target.files[0]&&loadFile(e.target.files[0]);
 const drop=$("drop");
 ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
@@ -477,7 +491,7 @@ function render(){
       d.querySelector(".nm").textContent=r.name||"(no name)";
       d.querySelector(".sub").textContent=(TYPES[r.type]||"Type "+r.type)+" · "+(HOBBIES[r.hobby]||"");
       d.onclick=()=>{sel=i;editingOwn=false;render()};
-    }else{d.className="slot empty";d.innerHTML=`<span class="n">${i+1}</span><div class="sub">— empty —</div>`}
+    }else{d.className="slot empty";d.innerHTML=`<span class="n">${i+1}</span><div class="sub">— vacío —</div>`}
     box.appendChild(d);
   }
   $("bOwn").style.borderColor=editingOwn?"var(--accent)":"";
