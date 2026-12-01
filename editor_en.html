@@ -491,7 +491,7 @@ function render(){
       d.querySelector(".nm").textContent=r.name||"(no name)";
       d.querySelector(".sub").textContent=(TYPES[r.type]||"Type "+r.type)+" · "+(HOBBIES[r.hobby]||"");
       d.onclick=()=>{sel=i;editingOwn=false;render()};
-    }else{d.className="slot empty";d.innerHTML=`<span class="n">${i+1}</span><div class="sub">— vacío —</div>`}
+    }else{d.className="slot empty";d.innerHTML=`<span class="n">${i+1}</span><div class="sub">— empty —</div>`}
     box.appendChild(d);
   }
   $("bOwn").style.borderColor=editingOwn?"var(--accent)":"";
